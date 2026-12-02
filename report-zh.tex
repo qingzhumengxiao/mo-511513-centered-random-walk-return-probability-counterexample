@@ -1,0 +1,69 @@
+\documentclass[11pt,a4paper,fontset=fandol]{ctexart}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue}
+\pagestyle{plain}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\title{少走对数步，回到原点的概率可以增大多少？}
+\author{qingzhumengxiao \quad 使用 OpenAI Codex}
+\date{2026 年 12 月 2 日}
+\begin{document}
+\maketitle
+\begin{abstract}
+一个整数随机游走的每一步均值为零，绝对一阶矩有限，且取到 $0$ 和 $1$ 的概率均为正。我们构造了满足这些条件的分布，使少走 $\lfloor\log n\rfloor$ 步后的返回概率与原返回概率之比在某个子序列上趋于无穷。构造适用于任何预先指定且趋于无穷的时间位移。关键在于控制负跳大小，保证后来添加的跳跃无法参与早先指定时刻的返回路径。
+\end{abstract}
+
+\section*{原问题与结论}
+设整数增量 $X_1,X_2,\ldots$ 独立同分布，$S_n=\sum_{i=1}^n X_i$，记 $p_n=\Prob(S_n=0)$，$p_0=1$。Leonard Euler 在 MathOverflow 511513 中问：若 $\E|X_1|<\infty$、$\E X_1=0$，且分布的格距为 $1$，那么对 $s_n=O(\log n)$ 和 $z_n=O(1)$，是否一定有 $\Prob(S_{n-s_n}=-z_n)/p_n\to1$？原题提及 Stone 关于固定位移的比值极限定理\cite{mo,stone}。
+
+\paragraph{定理。}
+任取趋于无穷的整数序列 $s_n$，并假设充分大的 $n$ 均满足 $1\le s_n\le n$。存在一个可积、均值为零的整数增量分布，使 $0$ 和 $1$ 都有正概率，且
+\[
+ p_n>0\quad(n\ge0),\qquad
+ \limsup_{n\to\infty}\frac{p_{n-s_n}}{p_n}=+\infty .
+\]
+这里先给定位移序列，再据此选择分布。取 $s_n=\lfloor\log n\rfloor$ 和 $z_n=0$，就得到原问题的反例。
+
+\paragraph{序列引理。}
+设 $0<b_n\le\rho^n$ 对所有 $n\ge0$ 成立，其中 $0<\rho<1$。对任意 $M>0$ 和 $N$，存在某个 $n\ge N$ 使 $b_{n-s_n}/b_n>M$。
+
+\paragraph{证明。}
+反设充分大的 $n$ 都满足比值不超过 $M$。任取 $\rho<r<1$。因 $s_n\to\infty$，可以选择 $K\ge1$，使 $n\ge K$ 时比值界、$1\le s_n\le n$ 和 $Mr^{s_n}\le1$ 同时成立。令 $c=\min_{0\le m<K} b_m/r^m>0$。用强归纳法证明 $b_n\ge cr^n$。对 $n\ge K$，由 $n-s_n<n$ 及归纳假设得
+\[
+  b_n\ge b_{n-s_n}/M\ge c\,r^{n-s_n}/M\ge cr^n .
+\]
+这与 $c\le(\rho/r)^n\to0$ 矛盾。 \hfill$\square$
+
+\newpage
+\section*{逐个添加负跳}
+给增量 $0$ 和 $1$ 各分配未归一化质量 $1$，给 $-a_j$ 分配质量 $2^{-j}/a_j$。取 $a_1=1$，其余 $a_j$ 将递归选择。第 $j$ 阶段保留 $0$、$1$ 和头 $j$ 个负跳，以
+\[
+ W_j=2+\sum_{\ell=1}^j 2^{-\ell}/a_\ell
+\]
+归一化。此时增量均值为 $(1-\sum_{\ell=1}^j2^{-\ell})/W_j=2^{-j}/W_j>0$。记此分布下的 $m$ 步返回概率为 $b_m^{(j)}$。有限和 $\phi_j(t)=\E_j e^{-tX_1}$ 满足 $\phi_j(0)=1$ 和 $\phi_j'(0)=-2^{-j}/W_j<0$，因此存在 $t>0$ 使 $\rho_j=\phi_j(t)<1$。全走零步的路径有正概率；又因为 $\mathbf1_{\{S_m=0\}}\le e^{-tS_m}$，利用独立性得到
+\[
+ 0<b_m^{(j)}\le \E_j e^{-tS_m}=\rho_j^m .
+\]
+令 $n_0=0$。用序列引理选择 $n_j>\max\{a_j,j,n_{j-1}\}$，使 $s_{n_j}\le n_j$ 且 $b_{n_j-s_{n_j}}^{(j)}/b_{n_j}^{(j)}>j$。然后取 $a_{j+1}=n_j+1$。
+
+\paragraph{校验分布与返回事件。}
+所有质量的和为 $W=2+\sum_{\ell\ge1}2^{-\ell}/a_\ell$，满足 $2<W\le3$。归一化后均值为 $(1-\sum_{\ell\ge1}2^{-\ell})/W=0$，绝对一阶矩为 $2/W$。支撑中有相邻整数 $0,1$，因此格距为 $1$。每一步都取 $0$ 的路径给出 $p_m\ge W^{-m}>0$。
+
+在 $m\le n_j$ 步中只要用到任一后来加入的负跳，终点就至多为 $m-1-a_{j+1}<0$，因为其余每一步至多前进 $1$。因此，此时所有返回路径都只使用第 $j$ 阶段已有的增量。对每条这样的路径，归一化只把其概率乘上 $(W_j/W)^m$。于是
+\[
+ p_m=(W_j/W)^m b_m^{(j)},\qquad
+ \frac{p_{n_j-s_{n_j}}}{p_{n_j}}
+ =\left(\frac{W}{W_j}\right)^{s_{n_j}}
+   \frac{b_{n_j-s_{n_j}}^{(j)}}{b_{n_j}^{(j)}}>j .
+\]
+由于 $n_j\to\infty$，定理得证。 \hfill$\square$
+
+\paragraph{二阶矩。}
+选择见证时刻时还可要求 $a_{j+1}\ge2^{j+1}$。这样，负跳对二阶矩的贡献为 $\sum_{j\ge1}2^{-j}a_j/W=\infty$。这条额外要求与时间位移的选择相容。
+
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{mo} Leonard Euler，\href{https://mathoverflow.net/questions/511513}{Ratio limit Theorem for a centered random walk on $\mathbb Z$ under time shifts}，MathOverflow 511513，2026 年 5 月 21 日。
+\bibitem{stone} C. Stone，\href{https://doi.org/10.1090/S0002-9947-1966-0217887-2}{Ratio limit theorems for random walks on groups}，\emph{Trans.\ Amer.\ Math.\ Soc.} \textbf{125} (1966), 86--100。
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,7 @@
+OMAStatements\S_mo_511513.lean
+OMAStatements\S_mo_511513.lean:26:8: warning: declaration uses `sorry`
+
+Proof.lean
+
+Audit.lean
+'OMA.disproof' depends on axioms: [propext, Classical.choice, Quot.sound]
